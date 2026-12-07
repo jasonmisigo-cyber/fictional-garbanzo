@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winter — Template &amp; Meme Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='18' font-size='20'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root {
+    --bg-deep: rgb(18, 15, 28);
+    --bg-panel: rgb(28, 23, 48);
+    --bg-panel-raised: #2a2247;
+    --border-subtle: #352c54;
+    --text-primary: #f3f1fb;
+    --text-muted: #a99edb;
+    --accent-flare: #ff3b4e;
+    --accent-frost: #7fe7ff;
+    --accent-aurora: #b78cff;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--page-bg, var(--bg-deep));
+    background-attachment: fixed;
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    margin: 0;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+
+#snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.body-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+}
+
+/* ---------- side menu (top bar) ---------- */
+.body-container .side-menu {
+    padding: 12px;
+    border-radius: 40px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--text-primary);
+    font-weight: 600;
+    background: linear-gradient(180deg, var(--bg-panel), #191430);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.nav-pill {
+    padding: 8px 14px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: color .15s ease, background-color .15s ease;
+}
+.nav-pill:hover, .nav-pill:focus-visible { color: var(--accent-flare); background: rgba(255,59,78,0.08); outline: none; }
+.nav-pill.active { color: var(--accent-frost); background: rgba(127,231,255,0.08); }
+
+.searchbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-right: 8px;
+}
+.search-icon {
+    position: absolute;
+    left: 18px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.searchbar .search-input {
+    padding: 12px 20px 12px 44px;
+    width: 260px;
+    border-radius: 40px;
+    border: 1px solid transparent;
+    background-color: var(--bg-panel);
+    color: white;
+    font-weight: 500;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color .15s ease;
+}
+.searchbar .search-input:focus {
+    outline: none;
+    border-color: var(--accent-frost);
+}
+.searchbar .search-input::placeholder { color: var(--text-muted); }
+
+/* ---------- layout ---------- */
+.content-wrapper {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+/* ---------- left rail ---------- */
+.side-bar {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 18px 24px;
+    background-color: var(--bg-panel);
+    height: 500px;
+    width: 200px;
+    flex-shrink: 0;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.side-bar .create:hover, .side-bar .home-link:hover .text,
+.side-bar .profile:hover, .side-bar .settings:hover { color: var(--accent-flare); }
+
+.side-bar .create:focus-visible, .side-bar .profile:focus-visible,
+.side-bar .settings:focus-visible, .side-bar .home-link:focus-visible {
+    outline: 1px solid var(--accent-frost);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.side-bar .logo {
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.logo-mark {
+    color: var(--accent-frost);
+    display: inline-flex;
+    filter: drop-shadow(0 0 10px rgba(127,231,255,.55));
+}
+.logo-word {
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--accent-frost), var(--accent-aurora) 55%, var(--accent-flare));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.side-bar .icon-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--text-muted);
+}
+.side-bar .icon-wrapper img { margin-bottom: 10px; }
+.side-bar .icon-wrapper svg { flex-shrink: 0; }
+
+.text {
+    font-size: 16px;
+    padding-top: 0;
+    margin-bottom: 10px;
+    transition: color .15s ease;
+}
+
+.side-bar .create,
+.side-bar .profile,
+.side-bar .settings {
+    margin-top: 22px;
+    font-size: 17px;
+    transition: color .15s ease;
+    color: var(--text-primary);
+}
+.side-bar .create p, .side-bar .profile p, .side-bar .settings p { margin: 0; }
+
+/* ---------- main content panel ---------- */
+.content-wrapper .option-container {
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    padding: 24px 32px 36px;
+    background-color: var(--bg-panel);
+    height: 500px;
+    width: 100%;
+    overflow-y: auto;
+}
+.content-wrapper .option-container::-webkit-scrollbar { width: 8px; }
+.content-wrapper .option-container::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 8px; }
+
+.option-container .options { margin-bottom: 36px; }
+.option-container .options:last-of-type { margin-bottom: 8px; }
+.option-container .options > p {
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.option-container .options p:hover { cursor: default; }
+
+.empty-state {
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 24px 0;
+}
+.empty-state.hidden { display: none; }
+
+/* feature cards */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+.feature-card {
+    background: var(--bg-panel-raised);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px;
+    transition: transform .15s ease, border-color .15s ease;
+    cursor: grab;
+}
+.feature-card:hover { transform: translateY(-2px); border-color: var(--accent-frost); }
+.feature-card .feature-icon { font-size: 20px; }
+.feature-card .feature-name { font-weight: 600; font-size: 14px; margin-top: 8px; }
+.feature-card .feature-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+/* trending topic pills */
+.topic-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-chip {
+    padding: 8px 14px;
+    border-radius: 40px;
+    background: var(--bg-panel-raised);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease;
+}
+.topic-chip:hover { border-color: var(--accent-aurora); color: var(--accent-aurora); }
+.topic-chip .topic-count { color: var(--text-muted); font-weight: 500; margin-left: 6px; }
+
+/* viral memes */
+.meme-row-wrap {
+    position: relative;
+}
+.viral-memes .trendy-memes,
+.trendy-memes {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    padding: 2px 2px 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+}
+.trendy-memes::-webkit-scrollbar { height: 8px; }
+.trendy-memes::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 8px; }
+.trendy-memes::-webkit-scrollbar-track { background: transparent; }
+
+.meme-nav {
+    position: absolute;
+    top: 0;
+    bottom: 12px;
+    width: 34px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--bg-panel) 40%, transparent);
+    color: white;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+.meme-row-wrap:hover .meme-nav.is-active { opacity: 1; }
+.meme-nav.prev { left: 0; justify-content: flex-start; padding-left: 4px; }
+.meme-nav.next { right: 0; justify-content: flex-end; padding-right: 4px; background: linear-gradient(270deg, var(--bg-panel) 40%, transparent); }
+.meme-nav:disabled { display: none; }
+.meme-nav:hover { color: var(--accent-frost); }
+
+.meme-card {
+    width: 150px;
+    height: 170px;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: flex-end;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+    background-color: var(--bg-panel-raised);
+    background-size: cover;
+    background-position: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    transition: transform .15s ease, border-color .15s ease;
+    position: relative;
+    overflow: hidden;
+}
+.meme-card:hover { transform: translateY(-2px) scale(1.02); border-color: var(--accent-frost); }
+.meme-card:focus-visible { outline: 2px solid var(--accent-frost); outline-offset: 2px; }
+.meme-card .meme-emoji {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+}
+.meme-card .meme-sound-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 12px;
+    background: rgba(0,0,0,.5);
+    border-radius: 40px;
+    padding: 3px 6px;
+    line-height: 1;
+    z-index: 1;
+}
+.meme-card .meme-overlay {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: 20px 10px 8px;
+    background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,0));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.meme-card .meme-label {
+    font-size: 12.5px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.meme-card .meme-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: rgba(255,255,255,.7);
+    text-shadow: none;
+}
+.meme-card.playing { animation: meme-pulse .35s ease; }
+@keyframes meme-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(127,231,255,.55); }
+    100% { box-shadow: 0 0 0 14px rgba(127,231,255,0); }
+}
+
+.meme-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.meme-card-animated { background-size: cover; background-position: center; }
+.meme-anim-scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.meme-anim-emoji { font-size: 42px; display: inline-block; }
+.meme-anim-dance { animation: meme-anim-dance 0.9s ease-in-out infinite; }
+@keyframes meme-anim-dance {
+    0%, 100% { transform: rotate(-10deg) translateY(0); }
+    50% { transform: rotate(10deg) translateY(-10px); }
+}
+.meme-anim-run { animation: meme-anim-run 2.2s linear infinite; }
+@keyframes meme-anim-run {
+    0%   { transform: translateX(-42px) scaleX(1); }
+    49%  { transform: translateX(42px) scaleX(1); }
+    50%  { transform: translateX(42px) scaleX(-1); }
+    99%  { transform: translateX(-42px) scaleX(-1); }
+    100% { transform: translateX(-42px) scaleX(1); }
+}
+.meme-anim-float { animation: meme-anim-float 2.6s ease-in-out infinite; }
+@keyframes meme-anim-float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(8px, -14px); }
+}
+.meme-anim-bounce { animation: meme-anim-bounce 0.8s cubic-bezier(.4,0,.2,1) infinite; transform-origin: bottom center; }
+@keyframes meme-anim-bounce {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    45% { transform: translateY(-38px) scaleY(1.05); }
+    55% { transform: translateY(-38px) scaleY(1.05); }
+    80% { transform: translateY(0) scaleY(0.85); }
+    90% { transform: translateY(-6px) scaleY(1.02); }
+}
+.meme-anim-wave { animation: meme-anim-wave 0.6s ease-in-out infinite; transform-origin: 70% 70%; }
+@keyframes meme-anim-wave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(18deg); }
+    75% { transform: rotate(-12deg); }
+}
+.meme-anim-spin { animation: meme-anim-spin 1.4s linear infinite; }
+@keyframes meme-anim-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.meme-skeleton {
+    width: 150px;
+    height: 170px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(100deg, var(--bg-panel-raised) 30%, #362c58 50%, var(--bg-panel-raised) 70%);
+    background-size: 200% 100%;
+    animation: meme-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes meme-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.meme-load-hint {
+    width: 100%;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 6px 0 2px;
+}
+
+.section-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+.silent-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 40px;
+    padding: 3px 9px;
+    margin-left: 8px;
+}
+
+/* ---------- overlay popups ---------- */
+.create-container,
+.profile-container,
+.myself-container,
+.settings-container,
+.wallpaper-container,
+.sounds-container {
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-deep);
+    height: min(640px, 88vh);
+    width: min(760px, 92vw);
+    margin: 0;
+    position: fixed;
+    display: none;
+    inset: 0;
+    top: 0; bottom: 0; left: 0; right: 0;
+    margin: auto;
+    justify-content: center;
+    z-index: 20;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+    padding: 0;
+}
+.create-container.open,
+.profile-container.open,
+.myself-container.open,
+.settings-container.open,
+.wallpaper-container.open,
+.sounds-container.open {
+    display: flex;
+}
+.overlay-scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 16, .6);
+    z-index: 15;
+    display: none;
+}
+.overlay-scrim.open { display: block; }
+
+.panel-inner, .studio-inner { width: 100%; height: 100%; padding: 24px 32px; display: flex; flex-direction: column; overflow-y: auto; }
+
+.panel-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.panel-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+
+.leave, .leave-created, .leave-myself, .leave-settings, .leave-wallpaper, .leave-sounds {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background-color: var(--bg-panel);
+    color: white;
+    font-size: 14px;
+    padding: 8px 16px;
+    transition: border-color .15s ease, color .15s ease;
+}
+.leave:hover, .leave-created:hover, .leave-myself:hover, .leave-settings:hover, .leave-wallpaper:hover, .leave-sounds:hover {
+    border-color: var(--accent-flare);
+    color: var(--accent-flare);
+}
+.create-container .leave-created { align-self: flex-end; margin-bottom: 8px; }
+
+/* profile popup */
+.profile-container .my-profile {
+    display: flex;
+    align-items: center;
+    color: white;
+    font-size: 24px;
+    margin-top: 18px;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+.profile-container .myself {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition: color .15s ease;
+}
+.profile-container .myself:hover { color: var(--accent-frost); }
+.member-badge {
+    background: linear-gradient(90deg, var(--accent-aurora), var(--accent-flare));
+    border: none;
+    border-radius: 40px;
+    padding: 6px 16px;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: default;
+}
+.profile-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.profile-stat .stat-num {
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-display);
+}
+.profile-hint { color: var(--text-muted); font-size: 14px; margin-top: 28px; max-width: 40ch; }
+
+/* about-me popup */
+.about-me-body { display: flex; gap: 24px; margin-top: 16px; align-items: flex-start; }
+.avatar-lg {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-frost), var(--accent-aurora));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--bg-deep);
+    flex-shrink: 0;
+}
+.about-me-fields { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.field input {
+    width: 100%; padding: 10px 14px; border-radius: 8px;
+    border: 1px solid var(--border-subtle); background: var(--bg-panel);
+    color: white; font-family: inherit; font-size: 14px;
+}
+.field input:focus { outline: none; border-color: var(--accent-frost); }
+.about-me-stats {
+    display: flex; gap: 32px; margin-top: 32px; padding-top: 20px;
+    border-top: 1px solid var(--border-subtle);
+}
+.about-me-stats > div { display: flex; flex-direction: column-reverse; font-size: 13px; color: var(--text-muted); }
+.about-me-stats .stat-num { color: white; font-size: 22px; font-weight: 700; font-family: var(--font-display); }
+
+/* settings popup */
+.settings-list { margin-top: 12px; display: flex; flex-direction: column; }
+.settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0; border-bottom: 1px solid var(--border-subtle);
+    gap: 20px;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row-title { font-weight: 600; font-size: 15px; }
+.settings-row-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background-color: var(--bg-panel-raised); border: 1px solid var(--border-subtle);
+    border-radius: 40px; transition: background-color .15s ease;
+}
+.slider::before {
+    content: ""; position: absolute; height: 16px; width: 16px; left: 3px; top: 3px;
+    background-color: var(--text-muted); border-radius: 50%; transition: transform .15s ease, background-color .15s ease;
+}
+.switch input:checked + .slider { background-color: var(--accent-flare); border-color: var(--accent-flare); }
+.switch input:checked + .slider::before { transform: translateX(18px); background-color: white; }
+
+/* ---------- remix studio ---------- */
+.remix-bar {
+    padding: 0 0 16px;
+    border-bottom: 2px solid var(--border-subtle);
+    width: 100%;
+}
+.remix-bar .remix-studio {
+    display: flex;
+    font-weight: bold;
+    gap: 8px;
+    align-items: baseline;
+}
+.remix-studio .remix {
+    font-size: 24px;
+    color: white;
+    font-family: var(--font-display);
+}
+.remix-studio .studio {
+    font-size: 28px;
+    color: var(--accent-flare);
+    font-family: var(--font-display);
+}
+.remix-bar .description {
+    display: flex;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+.remix-bar .description .tab {
+    padding: 7px 14px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color .15s ease, color .15s ease;
+}
+.remix-bar .description .tab:hover { color: white; }
+.remix-bar .description .tab.active {
+    background: rgba(255,59,78,0.12);
+    color: var(--accent-flare);
+}
+
+.studio-body {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex: 1;
+    min-height: 0;
+}
+.studio-canvas-wrap { flex-shrink: 0; }
+.studio-canvas {
+    width: 260px;
+    height: 320px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #2c2350, #171029 70%);
+    border: 1px solid var(--border-subtle);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: filter .2s ease;
+}
+.studio-canvas.fx-grain { filter: contrast(1.1) brightness(0.95); }
+.studio-canvas.fx-duotone { filter: grayscale(1) sepia(1) hue-rotate(220deg) saturate(3); }
+.studio-canvas.fx-vignette { box-shadow: inset 0 0 70px 20px rgba(0,0,0,.75); }
+.studio-canvas.fx-frost { filter: blur(1.5px) brightness(1.1); }
+
+.canvas-caption {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    text-align: center;
+    color: white;
+    padding: 10px 14px;
+    max-width: 90%;
+    outline: none;
+    border-radius: 6px;
+}
+.canvas-caption:focus { background: rgba(255,255,255,.06); }
+.canvas-caption.style-impact { text-transform: uppercase; -webkit-text-stroke: 1px black; font-family: Impact, var(--font-body); }
+.canvas-caption.style-bar { background: black; width: 100%; max-width: none; position: absolute; bottom: 0; padding: 12px; }
+.canvas-caption.style-handwritten { font-family: "Segoe Script", cursive; font-size: 22px; color: var(--accent-frost); }
+
+.canvas-watermark {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,.65);
+    letter-spacing: .02em;
+}
+.canvas-watermark.hidden { display: none; }
+
+.placed-sticker { position: absolute; font-size: 26px; animation: pop .15s ease; }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+.canvas-hint { color: var(--text-muted); font-size: 12px; margin-top: 10px; max-width: 260px; }
+
+.studio-panels { flex: 1; min-width: 0; }
+.studio-panel.hidden { display: none; }
+.panel-label { font-weight: 600; font-size: 14px; margin: 0 0 12px; color: var(--text-muted); display: flex; align-items: center; flex-wrap: wrap; }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    color: white;
+    padding: 9px 16px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color .15s ease, color .15s ease;
+}
+.chip:hover { border-color: var(--accent-aurora); }
+.chip.active { border-color: var(--accent-flare); color: var(--accent-flare); background: rgba(255,59,78,0.08); }
+
+.studio-toggle-row { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; background: var(--bg-panel); }
+
+.sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 220px; }
+.sticker {
+    font-size: 22px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 0;
+    transition: transform .1s ease, border-color .15s ease;
+}
+.sticker:hover { transform: translateY(-2px); border-color: var(--accent-frost); }
+
+.sound-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+    padding-bottom: 4px;
+}
+.sound-board::-webkit-scrollbar { width: 8px; }
+.sound-board::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 8px; }
+.sound-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform .1s ease, border-color .15s ease;
+    cursor: pointer;
+}
+.sound-btn:hover { transform: translateY(-2px); border-color: var(--accent-frost); }
+.sound-btn:focus-visible { outline: 2px solid var(--accent-frost); outline-offset: 2px; }
+.sound-btn .sound-emoji { font-size: 22px; }
+.sound-btn .sound-label { font-size: 11.5px; font-weight: 600; color: var(--text-primary); text-align: center; line-height: 1.25; }
+.sound-btn.playing { animation: meme-pulse .35s ease; border-color: var(--accent-flare); }
+.sound-board-loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px 0;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+    .content-wrapper { flex-direction: column; }
+    .side-bar { width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px; padding: 14px 18px; }
+    .side-bar .logo { margin-bottom: 0; }
+    .side-bar .icon-wrapper, .side-bar .create, .side-bar .profile, .side-bar .settings { margin-top: 0; }
+    .studio-body { flex-direction: column; }
+    .studio-canvas { width: 100%; }
+    .create-container, .profile-container, .myself-container, .settings-container, .wallpaper-container, .sounds-container { width: 94vw; }
+}
+
+
+/* "More" button — real smartphones/touch phones only (not narrow desktop windows) */
+.more-btn { display: none; }
+@media (max-width: 760px) and (pointer: coarse) and (hover: none) {
+    .body-container .side-menu { border-radius: 28px; }
+    .searchbar { flex: 1; min-width: 0; margin-right: 0; }
+    .searchbar .search-input { width: 100%; }
+    .more-btn {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 40px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-panel);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        transition: border-color .15s ease, color .15s ease;
+    }
+    .more-btn:hover, .more-btn[aria-expanded="true"] { border-color: var(--accent-frost); color: var(--accent-frost); }
+    .side-menu .nav-pill { display: none; }
+    .side-menu.more-open .nav-pill { display: block; }
+}
+
+/* ---------- meme viewer (tap a meme to enlarge) ---------- */
+.meme-viewer {
+    position: fixed; inset: 0; z-index: 40;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(8, 6, 16, .82);
+    padding: 20px;
+}
+.meme-viewer.open { display: flex; }
+.meme-viewer-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.meme-viewer-close {
+    align-self: flex-end;
+    border: 1px solid var(--border-subtle); border-radius: 10px;
+    background: var(--bg-panel); color: white; font-size: 14px; padding: 8px 16px;
+}
+.meme-viewer-close:hover { border-color: var(--accent-flare); color: var(--accent-flare); }
+.meme-viewer .meme-card {
+    width: min(92vw, 520px); height: min(68vh, 560px);
+    cursor: default; transform: none !important;
+    background-size: contain; background-repeat: no-repeat; background-position: center;
+    background-color: var(--bg-panel-raised);
+    animation: none;
+}
+.meme-viewer .meme-card.meme-card-animated { background-size: cover; }
+.meme-viewer .meme-video { object-fit: contain; }
+.meme-viewer .meme-emoji { font-size: 140px; }
+.meme-viewer .meme-anim-emoji { font-size: 150px; }
+.meme-viewer .meme-card .meme-label { font-size: 16px; -webkit-line-clamp: unset; display: block; }
+.meme-viewer .meme-card .meme-sub { font-size: 12.5px; }
+
+/* holiday picker */
+.wp-holiday-list { display: none; margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.wp-holiday-list.open { display: grid; }
+.wp-holiday-hint { display: none; margin: 18px 0 0; font-size: 13px; color: var(--text-muted); }
+.wp-holiday-hint.open { display: block; }
+.wp-holiday {
+    height: 78px; border-radius: 12px; border: 2px solid var(--border-subtle); color: white;
+    font-size: 13px; font-weight: 600; display: flex; flex-direction: column; justify-content: flex-end;
+    align-items: flex-start; padding: 8px 10px; text-shadow: 0 1px 3px rgba(0,0,0,.7); text-align: left; position: relative;
+}
+.wp-holiday .wp-holiday-emoji { position: absolute; top: 8px; right: 10px; font-size: 24px; text-shadow: none; }
+.wp-holiday:hover { border-color: var(--accent-aurora); }
+.wp-holiday.active { border-color: var(--accent-flare); }
+
+/* ---------- meme sounds page ---------- */
+.feature-card[data-feature] { cursor: pointer; }
+.ms-row { display: flex; gap: 8px; margin: 14px 0 10px; }
+.ms-input {
+    flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px;
+    background: var(--bg-panel); border: 1px solid var(--border-subtle); color: white; font-size: 14px;
+}
+.ms-input:focus { outline: none; border-color: var(--accent-frost); }
+.ms-btn {
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; color: white;
+    background: var(--bg-panel); border: 1px solid var(--border-subtle);
+}
+.ms-btn:hover { border-color: var(--accent-flare); color: var(--accent-flare); }
+.ms-links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; margin: 2px 0 4px; }
+.ms-links a { color: var(--accent-frost); text-decoration: underline; }
+.ms-links a:hover { color: var(--accent-flare); }
+.ms-status { font-size: 13px; color: var(--text-muted); margin: 6px 0 12px; min-height: 18px; }
+.ms-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 46vh; overflow-y: auto; }
+.ms-item {
+    text-decoration: none;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border-radius: 12px;
+    background: var(--bg-panel); border: 1px solid var(--border-subtle); color: white; text-align: left; font-size: 13px;
+}
+.ms-item:hover { border-color: var(--accent-aurora); }
+.ms-item.playing { border-color: var(--accent-flare); }
+.ms-item .ms-name { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ms-item .ms-meta { font-size: 11.5px; color: var(--text-muted); }
+
+/* ---------- wallpaper panel ---------- */
+.wp-tabs { display: flex; gap: 8px; margin: 14px 0 18px; flex-wrap: wrap; }
+.wp-tabs .wp-tab { min-width: 90px; }
+.wp-tab {
+    flex: 1; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    background: var(--bg-panel); border: 1px solid var(--border-subtle); color: white;
+    transition: border-color .15s ease, color .15s ease;
+}
+.wp-tab:hover { border-color: var(--accent-aurora); }
+.wp-tab.active { border-color: var(--accent-flare); color: var(--accent-flare); background: rgba(255,59,78,0.08); }
+.wp-pane { display: none; }
+.wp-pane.active { display: block; }
+.wp-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+.wp-swatch {
+    height: 80px; border-radius: 12px; border: 2px solid var(--border-subtle); color: white;
+    font-size: 13px; font-weight: 600; display: flex; align-items: flex-end; padding: 8px 10px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.7); text-align: left;
+}
+.wp-swatch:hover { border-color: var(--accent-aurora); }
+.wp-swatch.active { border-color: var(--accent-flare); }
+.wp-font-sample { font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+    #snowfall { display: none; }
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+</style>
+</head>
+<body>
+    <canvas id="snowfall" aria-hidden="true"></canvas>
+
+    <div class="meme-viewer" id="memeViewer" role="dialog" aria-label="Meme viewer" aria-hidden="true">
+        <div class="meme-viewer-inner">
+            <button class="meme-viewer-close" id="memeViewerClose" type="button">Close</button>
+            <div id="memeViewerSlot"></div>
+        </div>
+    </div>
+
+    <div class="body-container">
+
+        <div class="side-menu" id="sideMenu">
+            <div class="searchbar">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="search-input" id="searchInput" type="text" placeholder="Search for a template">
+            </div>
+            <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="sideMenu">More</button>
+            <div class="favourites nav-pill" tabindex="0">
+                <a>Favourites</a>
+            </div>
+            <div class="wallpaper nav-pill" tabindex="0">
+                <a>Wallpaper</a>
+            </div>
+            <div class="premium nav-pill" tabindex="0">
+                <a>Premium</a>
+            </div>
+            <div class="about nav-pill" tabindex="0">
+                <a>About us</a>
+            </div>
+        </div>
+
+        <!-- Profile popup -->
+        <div class="profile-container" role="dialog" aria-label="Profile" aria-hidden="true">
+            <div class="panel-inner">
+                <div class="panel-topbar">
+                    <button class="leave">Leave</button>
+                </div>
+                <div class="my-profile">
+                    <div class="myself">Me</div>
+                    <div><button class="member-badge">Member</button></div>
+                    <div class="profile-stat"><span class="stat-num">128</span>Wallpapers</div>
+                    <div class="profile-stat"><span class="stat-num">12</span>Friends</div>
+                </div>
+                <p class="profile-hint">Click your name to see your saved details, or manage your account below.</p>
+            </div>
+        </div>
+
+        <!-- About-me detail popup -->
+        <div class="myself-container" role="dialog" aria-label="Your details" aria-hidden="true">
+            <div class="panel-inner">
+                <div class="panel-topbar">
+                    <div class="panel-title">Your details</div>
+                    <button class="leave-myself">Leave</button>
+                </div>
+                <div class="about-me-body">
+                    <div class="avatar-lg">M</div>
+                    <div class="about-me-fields">
+                        <div class="field"><label>Display name</label><input type="text" value="Guest Editor"></div>
+                        <div class="field"><label>Handle</label><input type="text" value="@guest"></div>
+                        <div class="field"><label>Bio</label><input type="text" value="Making things that don't take themselves too seriously."></div>
+                    </div>
+                </div>
+                <div class="about-me-stats">
+                    <div><span class="stat-num">128</span>Wallpapers</div>
+                    <div><span class="stat-num">47</span>Templates used</div>
+                    <div><span class="stat-num">12</span>Friends</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings popup -->
+        <div class="settings-container" role="dialog" aria-label="Settings" aria-hidden="true">
+            <div class="panel-inner">
+                <div class="panel-topbar">
+                    <div class="panel-title">Settings</div>
+                    <button class="leave-settings">Leave</button>
+                </div>
+                <div class="settings-list">
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-row-title">Frost mode</div>
+                            <div class="settings-row-desc">Slightly brighter panels for low-light rooms.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="frostToggle"><span class="slider"></span></label>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-row-title">Email notifications</div>
+                            <div class="settings-row-desc">Weekly digest of trending templates.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-row-title">Autosave drafts</div>
+                            <div class="settings-row-desc">Keep unsaved edits for 7 days.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallpaper popup -->
+        <div class="wallpaper-container" role="dialog" aria-label="Wallpaper" aria-hidden="true">
+            <div class="panel-inner">
+                <div class="panel-topbar">
+                    <div class="panel-title">Wallpaper</div>
+                    <button class="leave-wallpaper">Leave</button>
+                </div>
+                <div class="wp-tabs" role="tablist">
+                    <button type="button" class="wp-tab active" data-wp-tab="background">Background</button>
+                    <button type="button" class="wp-tab" data-wp-tab="font">Font</button>
+                    <button type="button" class="wp-tab" data-wp-tab="animation">Animation</button>
+                    <button type="button" class="wp-tab" data-wp-tab="theme">Theme</button>
+                </div>
+                <div class="wp-pane active" data-wp-pane="background">
+                    <div class="wp-swatches">
+                        <button type="button" class="wp-swatch" data-bg="midnight" style="background:rgb(18, 15, 28)">Midnight</button>
+                        <button type="button" class="wp-swatch" data-bg="aurora" style="background:linear-gradient(160deg,#120f1c 0%,#1d1b4b 50%,#0e3b4a 100%)">Aurora</button>
+                        <button type="button" class="wp-swatch" data-bg="ocean" style="background:linear-gradient(160deg,#07111f 0%,#0b2a4a 60%,#0f4c5c 100%)">Ocean</button>
+                        <button type="button" class="wp-swatch" data-bg="ember" style="background:linear-gradient(160deg,#1c0f14 0%,#3a1020 55%,#5a1a1a 100%)">Ember</button>
+                        <button type="button" class="wp-swatch" data-bg="forest" style="background:linear-gradient(160deg,#0a140f 0%,#10281c 60%,#1b3b2a 100%)">Forest</button>
+                        <button type="button" class="wp-swatch" data-bg="dusk" style="background:linear-gradient(160deg,#1a1030 0%,#3b1f5e 55%,#6b2d5c 100%)">Dusk</button>
+                    </div>
+                </div>
+                <div class="wp-pane" data-wp-pane="font">
+                    <div class="chip-row">
+                        <button type="button" class="chip wp-font-chip" data-font="default">Default</button>
+                        <button type="button" class="chip wp-font-chip" data-font="serif">Serif</button>
+                        <button type="button" class="chip wp-font-chip" data-font="rounded">Rounded</button>
+                        <button type="button" class="chip wp-font-chip" data-font="mono">Mono</button>
+                        <button type="button" class="chip wp-font-chip" data-font="hand">Handwritten</button>
+                    </div>
+                    <p class="wp-font-sample">The quick brown fox jumps over the lazy dog.</p>
+                </div>
+                <div class="wp-pane" data-wp-pane="animation">
+                    <div class="chip-row">
+                        <button type="button" class="chip wp-anim-chip" data-anim="snow">Snow</button>
+                        <button type="button" class="chip wp-anim-chip" data-anim="rain">Rain</button>
+                        <button type="button" class="chip wp-anim-chip" data-anim="stars">Stars</button>
+                        <button type="button" class="chip wp-anim-chip" data-anim="sparkle">Sparkles</button>
+                        <button type="button" class="chip wp-anim-chip" data-anim="none">None</button>
+                    </div>
+                </div>
+                <div class="wp-pane" data-wp-pane="theme">
+                    <div class="chip-row">
+                        <button type="button" class="chip wp-theme-chip" data-theme="winter">Winter</button>
+                        <button type="button" class="chip wp-theme-chip" data-theme="candy">Candy</button>
+                        <button type="button" class="chip wp-theme-chip" data-theme="mint">Mint</button>
+                        <button type="button" class="chip wp-theme-chip" data-theme="gold">Gold</button>
+                        <button type="button" class="chip wp-theme-chip" data-theme="ice">Ice</button>
+                        <button type="button" class="chip" id="wpHolidayToggle" aria-expanded="false">Holiday</button>
+                    </div>
+                    <p class="wp-holiday-hint" id="wpHolidayHint">Pick a holiday to restyle the whole app.</p>
+                    <div class="wp-holiday-list" id="wpHolidayList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meme sounds popup -->
+        <div class="sounds-container" role="dialog" aria-label="Meme sounds" aria-hidden="true">
+            <div class="panel-inner">
+                <div class="panel-topbar">
+                    <div class="panel-title">Meme sounds</div>
+                    <button class="leave-sounds">Leave</button>
+                </div>
+                <div class="ms-row">
+                    <input class="ms-input" id="msQuery" type="search" placeholder="Search sounds by name" autocomplete="off">
+                </div>
+                <div class="ms-status" id="msStatus"></div>
+                <div class="ms-list" id="msList"></div>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <div class="side-bar">
+                <div class="logo">
+                    <span class="logo-mark" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
+                            <line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>
+                        </svg>
+                    </span>
+                    <span class="logo-word">Winter</span>
+                </div>
+                <div class="icon-wrapper home-link" tabindex="0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+                    <p class="text">Home</p>
+                </div>
+                <div class="create" tabindex="0">
+                    <p>Create</p>
+                </div>
+                <div class="profile" tabindex="0">
+                    <p>Profile</p>
+                </div>
+                <div class="settings" tabindex="0">
+                    <p>Settings</p>
+                </div>
+            </div>
+
+            <!-- Remix Studio popup -->
+            <div class="create-container" role="dialog" aria-label="Remix Studio" aria-hidden="true">
+                <div class="studio-inner">
+                    <button class="leave-created">Leave</button>
+                    <div class="remix-bar">
+                        <div class="remix-studio">
+                            <div class="remix">Remix</div>
+                            <div class="studio">Studio</div>
+                        </div>
+                        <div class="description">
+                            <div class="tab active" data-tab="effects">Effects</div>
+                            <div class="tab" data-tab="memes">Memes</div>
+                            <div class="tab" data-tab="watermark">Watermark removal</div>
+                            <div class="tab" data-tab="stickers">Stickers</div>
+                            <div class="tab" data-tab="sounds">Meme Sounds</div>
+                        </div>
+                    </div>
+
+                    <div class="studio-body">
+                        <div class="studio-canvas-wrap">
+                            <div class="studio-canvas" id="studioCanvas">
+                                <div class="canvas-caption" id="canvasCaption" contenteditable="true">your caption here</div>
+                                <div class="canvas-watermark" id="canvasWatermark">winter.app</div>
+                            </div>
+                            <p class="canvas-hint">Click the caption to edit it. Pick a panel on the right to change the look.</p>
+                        </div>
+
+                        <div class="studio-panels">
+                            <div class="studio-panel" data-panel="effects">
+                                <p class="panel-label">Effects</p>
+                                <div class="chip-row">
+                                    <button class="chip" data-effect="none">None</button>
+                                    <button class="chip" data-effect="grain">Grain</button>
+                                    <button class="chip" data-effect="duotone">Duotone</button>
+                                    <button class="chip" data-effect="vignette">Vignette</button>
+                                    <button class="chip" data-effect="frost">Frost blur</button>
+                                </div>
+                            </div>
+                            <div class="studio-panel hidden" data-panel="memes">
+                                <p class="panel-label">Caption style</p>
+                                <div class="chip-row">
+                                    <button class="chip" data-caption="impact">Impact top/bottom</button>
+                                    <button class="chip" data-caption="bar">Caption bar</button>
+                                    <button class="chip" data-caption="handwritten">Handwritten</button>
+                                </div>
+                            </div>
+                            <div class="studio-panel hidden" data-panel="watermark">
+                                <p class="panel-label">Watermark</p>
+                                <div class="settings-row studio-toggle-row">
+                                    <div>
+                                        <div class="settings-row-title">Show "winter.app" tag</div>
+                                        <div class="settings-row-desc">Turn off to export a clean, unbranded template.</div>
+                                    </div>
+                                    <label class="switch"><input type="checkbox" id="watermarkToggle" checked><span class="slider"></span></label>
+                                </div>
+                            </div>
+                            <div class="studio-panel hidden" data-panel="stickers">
+                                <p class="panel-label">Stickers — click to place<span class="silent-tag">🔇 no sound</span></p>
+                                <div class="sticker-grid" id="stickerGrid">
+                                    <button class="sticker">❄️</button>
+                                    <button class="sticker">🔥</button>
+                                    <button class="sticker">💀</button>
+                                    <button class="sticker">😭</button>
+                                    <button class="sticker">✨</button>
+                                    <button class="sticker">🎯</button>
+                                    <button class="sticker">🐸</button>
+                                    <button class="sticker">👑</button>
+                                </div>
+                            </div>
+                            <div class="studio-panel hidden" data-panel="sounds">
+                                <p class="panel-label">Meme Sounds<span class="section-hint">🔊 tap to play · scroll for more</span></p>
+                                <div class="sound-board" id="soundBoard"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-container">
+                <div class="options">
+                    <p>Popular features</p>
+                    <div class="feature-grid" id="popularFeatures"></div>
+                </div>
+                <div class="options">
+                    <p>Trending topics</p>
+                    <div class="topic-row" id="trendingTopics"></div>
+                </div>
+                <div class="options">
+                    <p>Viral memes<span class="section-hint">🔊 tap a card to hear it · swipe for more</span></p>
+                    <div class="meme-row-wrap">
+                        <button class="meme-nav prev" id="memePrev" aria-label="Scroll memes left" type="button">‹</button>
+                        <div class="trendy-memes" id="viralMemes"></div>
+                        <button class="meme-nav next" id="memeNext" aria-label="Scroll memes right" type="button">›</button>
+                    </div>
+                </div>
+                <div class="options">
+                    <p></p>
+                    <div class="meme-row-wrap">
+                        <button class="meme-nav prev" id="gifPrev" aria-label="Scroll left" type="button">‹</button>
+                        <div class="trendy-memes" id="gifMemes"></div>
+                        <button class="meme-nav next" id="gifNext" aria-label="Scroll right" type="button">›</button>
+                    </div>
+                </div>
+                <p class="empty-state hidden" id="emptyState">Nothing matches "<span id="emptyQuery"></span>". Try a different search.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// ---------- data ----------
+const FEATURES = [
+    { icon: "🖼️", name: "Templates", desc: "Start from thousands of ready-made layouts." },
+    { icon: "✂️", name: "Background remover", desc: "Cut a subject out in one click." },
+    { icon: "🎨", name: "Duotone effects", desc: "Two-color moods for any image." },
+    { icon: "🔊", name: "Meme sounds", desc: "Drop a funny sound onto any clip." },
+    { icon: "🧊", name: "Frost filters", desc: "Cool tones built for winter drops." },
+    { icon: "📐", name: "Auto-resize", desc: "One design, every aspect ratio." },
+];
+
+const TOPICS = [
+    { name: "Cozycore", count: "12.4k" },
+    { name: "Snow day", count: "9.1k" },
+    { name: "Y2K revival", count: "7.8k" },
+    { name: "Cat reaction", count: "22.3k" },
+    { name: "Minimal quote", count: "5.6k" },
+    { name: "Retro grain", count: "4.2k" },
+    { name: "Aurora gradient", count: "3.9k" },
+];
+
+// Fallback memes used only if the live API can't be reached (offline, blocked, etc).
+const FALLBACK_MEMES = [
+    { title: "Distracted boyfriend", subreddit: "memes", author: "demo", ups: 12000, img: null, emoji: "👀", grad: "linear-gradient(160deg,#3a2a55,#1c1730)" },
+    { title: "This is fine", subreddit: "memes", author: "demo", ups: 9800, img: null, emoji: "🔥", grad: "linear-gradient(160deg,#4a2338,#1c1730)" },
+    { title: "Drake format", subreddit: "memes", author: "demo", ups: 15200, img: null, emoji: "🙅", grad: "linear-gradient(160deg,#233a4a,#1c1730)" },
+    { title: "Surprised Pikachu", subreddit: "memes", author: "demo", ups: 20100, img: null, emoji: "⚡", grad: "linear-gradient(160deg,#4a4423,#1c1730)" },
+    { title: "Stonks", subreddit: "memes", author: "demo", ups: 7600, img: null, emoji: "📈", grad: "linear-gradient(160deg,#234a3a,#1c1730)" },
+    { title: "Woman yelling at cat", subreddit: "memes", author: "demo", ups: 18400, img: null, emoji: "🙀", grad: "linear-gradient(160deg,#3a2a55,#231c40)" },
+    { title: "Bonk", subreddit: "memes", author: "demo", ups: 5300, img: null, emoji: "🔨", grad: "linear-gradient(160deg,#4a2323,#1c1730)" },
+    { title: "Hide the pain Harold", subreddit: "memes", author: "demo", ups: 11200, img: null, emoji: "🙂", grad: "linear-gradient(160deg,#4a3a23,#231c40)" },
+    { title: "Big brain time", subreddit: "memes", author: "demo", ups: 8900, img: null, emoji: "🧠", grad: "linear-gradient(160deg,#3a4423,#1c1730)" },
+    { title: "It's free real estate", subreddit: "memes", author: "demo", ups: 6700, img: null, emoji: "🏠", grad: "linear-gradient(160deg,#23394a,#1c1730)" },
+    { title: "Median IQ", subreddit: "memes", author: "demo", ups: 4200, img: null, emoji: "📊", grad: "linear-gradient(160deg,#23404a,#1c1730)" },
+    { title: "Chef's kiss", subreddit: "memes", author: "demo", ups: 9100, img: null, emoji: "🤌", grad: "linear-gradient(160deg,#23404a,#231c40)" },
+    // "characters move" — small CSS-animated scenes instead of a static image, built entirely in-app (no external clip).
+    { title: "Dancing skeleton", subreddit: "memes", author: "demo", ups: 13400, img: null, type: "animated", anim: "meme-anim-dance", emoji: "💀", grad: "linear-gradient(160deg,#2a2a3a,#1c1730)" },
+    { title: "Running cat", subreddit: "memes", author: "demo", ups: 16800, img: null, type: "animated", anim: "meme-anim-run", emoji: "🐱", grad: "linear-gradient(160deg,#2a3a2e,#1c1730)" },
+    { title: "Floating ghost", subreddit: "memes", author: "demo", ups: 7300, img: null, type: "animated", anim: "meme-anim-float", emoji: "👻", grad: "linear-gradient(160deg,#2e234a,#1c1730)" },
+    { title: "Vibe check", subreddit: "memes", author: "demo", ups: 5900, img: null, type: "animated", anim: "meme-anim-dance", emoji: "✅", grad: "linear-gradient(160deg,#4a2e23,#1c1730)" },
+    { title: "Bouncing ball energy", subreddit: "memes", author: "demo", ups: 8200, img: null, type: "animated", anim: "meme-anim-bounce", emoji: "⚽", grad: "linear-gradient(160deg,#234a44,#1c1730)" },
+    { title: "Excessive waving", subreddit: "memes", author: "demo", ups: 6100, img: null, type: "animated", anim: "meme-anim-wave", emoji: "👋", grad: "linear-gradient(160deg,#4a3a2e,#231c40)" },
+    { title: "Big brain spin", subreddit: "memes", author: "demo", ups: 9400, img: null, type: "animated", anim: "meme-anim-spin", emoji: "🌀", grad: "linear-gradient(160deg,#2e3a4a,#1c1730)" },
+];
+
+// ---------- meme sound engine ----------
+// Short synthesized sound effects (Web Audio API) — original tones generated
+// on the fly, not recordings — so real memes play sound while stickers stay silent.
+let audioCtx = null;
+function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+}
+
+function tone(ctx, { freq, start, dur, type = "sine", gain = 0.2, freqEnd = null, gainAttack = 0.01 }) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (freqEnd !== null) osc.frequency.linearRampToValueAtTime(freqEnd, start + dur);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(gain, start + gainAttack);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+}
+
+function noiseBurst(ctx, { start, dur, gain = 0.2, filterType = null, filterFreq = 1000 }) {
+    const bufSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    let node = src;
+    if (filterType) {
+        const f = ctx.createBiquadFilter();
+        f.type = filterType;
+        f.frequency.value = filterFreq;
+        node.connect(f);
+        node = f;
+    }
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    node.connect(g);
+    g.connect(ctx.destination);
+    src.start(start);
+}
+
+const SOUND_PRESETS = {
+    boing: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 180, freqEnd: 520, start: t0, dur: 0.18, type: "triangle", gain: 0.25 });
+        tone(ctx, { freq: 520, freqEnd: 160, start: t0 + 0.15, dur: 0.22, type: "triangle", gain: 0.2 });
+    },
+    airhorn: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 350, start: t0, dur: 0.45, type: "sawtooth", gain: 0.22 });
+        tone(ctx, { freq: 351.5, start: t0, dur: 0.45, type: "sawtooth", gain: 0.16 });
+    },
+    trombone: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 300, freqEnd: 140, start: t0, dur: 0.6, type: "sawtooth", gain: 0.2 });
+    },
+    scratch: (ctx) => {
+        const t0 = ctx.currentTime;
+        noiseBurst(ctx, { start: t0, dur: 0.25, gain: 0.18 });
+    },
+    cash: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 1200, start: t0, dur: 0.1, type: "square", gain: 0.12 });
+        tone(ctx, { freq: 1800, start: t0 + 0.09, dur: 0.22, type: "square", gain: 0.12 });
+    },
+    thud: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 90, freqEnd: 40, start: t0, dur: 0.28, type: "sine", gain: 0.4, gainAttack: 0.005 });
+    },
+    chime: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 880, start: t0, dur: 0.5, type: "sine", gain: 0.15 });
+        tone(ctx, { freq: 1320, start: t0 + 0.04, dur: 0.45, type: "sine", gain: 0.1 });
+    },
+    rimshot: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 220, freqEnd: 90, start: t0, dur: 0.08, type: "triangle", gain: 0.3 });
+        noiseBurst(ctx, { start: t0 + 0.07, dur: 0.15, gain: 0.22, filterType: "highpass", filterFreq: 2000 });
+    },
+    buzzer: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 110, start: t0, dur: 0.4, type: "square", gain: 0.18 });
+        tone(ctx, { freq: 108, start: t0, dur: 0.4, type: "square", gain: 0.14 });
+    },
+    laser: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 1600, freqEnd: 200, start: t0, dur: 0.22, type: "sawtooth", gain: 0.18 });
+    },
+    coin: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 988, start: t0, dur: 0.09, type: "square", gain: 0.16 });
+        tone(ctx, { freq: 1568, start: t0 + 0.08, dur: 0.28, type: "square", gain: 0.16 });
+    },
+    levelup: (ctx) => {
+        const t0 = ctx.currentTime;
+        [523, 659, 784, 1046].forEach((f, i) => tone(ctx, { freq: f, start: t0 + i * 0.08, dur: 0.16, type: "square", gain: 0.14 }));
+    },
+    ping: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 1500, start: t0, dur: 0.15, type: "sine", gain: 0.18 });
+    },
+    shutter: (ctx) => {
+        const t0 = ctx.currentTime;
+        noiseBurst(ctx, { start: t0, dur: 0.03, gain: 0.25, filterType: "highpass", filterFreq: 3000 });
+        noiseBurst(ctx, { start: t0 + 0.09, dur: 0.04, gain: 0.22, filterType: "highpass", filterFreq: 2500 });
+    },
+    explosion: (ctx) => {
+        const t0 = ctx.currentTime;
+        noiseBurst(ctx, { start: t0, dur: 0.5, gain: 0.3, filterType: "lowpass", filterFreq: 600 });
+        tone(ctx, { freq: 70, freqEnd: 30, start: t0, dur: 0.4, type: "sine", gain: 0.3 });
+    },
+    slidewhistle: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 300, freqEnd: 1400, start: t0, dur: 0.35, type: "sine", gain: 0.18 });
+    },
+    gasp: (ctx) => {
+        const t0 = ctx.currentTime;
+        noiseBurst(ctx, { start: t0, dur: 0.3, gain: 0.15, filterType: "bandpass", filterFreq: 1400 });
+    },
+    robot: (ctx) => {
+        const t0 = ctx.currentTime;
+        [400, 600, 500, 750].forEach((f, i) => tone(ctx, { freq: f, start: t0 + i * 0.09, dur: 0.07, type: "square", gain: 0.14 }));
+    },
+    whoosh: (ctx) => {
+        const t0 = ctx.currentTime;
+        noiseBurst(ctx, { start: t0, dur: 0.3, gain: 0.16, filterType: "bandpass", filterFreq: 900 });
+    },
+    sparkle: (ctx) => {
+        const t0 = ctx.currentTime;
+        [1400, 1800, 2200, 1900].forEach((f, i) => tone(ctx, { freq: f, start: t0 + i * 0.06, dur: 0.12, type: "sine", gain: 0.1 }));
+    },
+    success: (ctx) => {
+        const t0 = ctx.currentTime;
+        [523, 659, 784].forEach((f, i) => tone(ctx, { freq: f, start: t0 + i * 0.1, dur: 0.22, type: "triangle", gain: 0.16 }));
+    },
+    fail: (ctx) => {
+        const t0 = ctx.currentTime;
+        tone(ctx, { freq: 300, start: t0, dur: 0.18, type: "square", gain: 0.16 });
+        tone(ctx, { freq: 200, start: t0 + 0.16, dur: 0.3, type: "square", gain: 0.16 });
+    },
+};
+const SOUND_TYPES = Object.keys(SOUND_PRESETS);
+
+// Original synthesized soundboard — generic reaction-style names rather than
+// specific movie/show quotes, since we can't reproduce copyrighted audio clips.
+const SOUND_LIBRARY = [
+    { type: "boing", label: "Boing", emoji: "🤸" },
+    { type: "airhorn", label: "Air Horn", emoji: "📯" },
+    { type: "trombone", label: "Sad Trombone", emoji: "😔" },
+    { type: "scratch", label: "Record Scratch", emoji: "💿" },
+    { type: "cash", label: "Cha-Ching", emoji: "💰" },
+    { type: "thud", label: "Bonk", emoji: "🔨" },
+    { type: "chime", label: "Ta-Da", emoji: "🎉" },
+    { type: "rimshot", label: "Rimshot", emoji: "🥁" },
+    { type: "buzzer", label: "Wrong Answer", emoji: "❌" },
+    { type: "laser", label: "Laser Zap", emoji: "🔫" },
+    { type: "coin", label: "Coin Get", emoji: "🪙" },
+    { type: "levelup", label: "Level Up", emoji: "⬆️" },
+    { type: "ping", label: "Notification", emoji: "🔔" },
+    { type: "shutter", label: "Camera Snap", emoji: "📸" },
+    { type: "explosion", label: "Explosion", emoji: "💥" },
+    { type: "slidewhistle", label: "Slide Whistle", emoji: "🎷" },
+    { type: "gasp", label: "Dramatic Gasp", emoji: "😱" },
+    { type: "robot", label: "Robot Beep", emoji: "🤖" },
+    { type: "whoosh", label: "Whoosh", emoji: "💨" },
+    { type: "sparkle", label: "Sparkle", emoji: "✨" },
+    { type: "success", label: "Success", emoji: "✅" },
+    { type: "fail", label: "Fail", emoji: "📉" },
+];
+
+
+function playMemeSound(type) {
+    try {
+        const ctx = getAudioCtx();
+        (SOUND_PRESETS[type] || SOUND_PRESETS.chime)(ctx);
+    } catch (err) {
+        console.warn("Audio playback unavailable:", err);
+    }
+}
+
+function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+}
+
+// ---------- meme sounds board (Remix Studio tab, vertical infinite scroll) ----------
+const soundBoardEl = document.getElementById("soundBoard");
+const SOUND_PAGE_SIZE = 12;
+let soundVisibleCount = 0;
+
+function soundAt(i) {
+    // Cycles through the library indefinitely so the board never dead-ends —
+    // matches the same "infinite" pattern used by the meme carousels.
+    const base = SOUND_LIBRARY[i % SOUND_LIBRARY.length];
+    const lap = Math.floor(i / SOUND_LIBRARY.length);
+    return lap === 0 ? base : { ...base, label: `${base.label} · replay` };
+}
+
+function soundBtnHTML(entry) {
+    return `
+        <button class="sound-btn" data-sound="${entry.type}" aria-label="Play ${escapeHtml(entry.label)}">
+            <span class="sound-emoji">${entry.emoji}</span>
+            <span class="sound-label">${escapeHtml(entry.label)}</span>
+        </button>`;
+}
+
+function renderSoundBoard() {
+    const list = Array.from({ length: soundVisibleCount }, (_, i) => soundAt(i));
+    soundBoardEl.innerHTML = list.map(soundBtnHTML).join("");
+}
+
+function loadMoreSounds() {
+    soundVisibleCount += SOUND_PAGE_SIZE;
+    renderSoundBoard();
+}
+
+soundVisibleCount = SOUND_PAGE_SIZE;
+renderSoundBoard();
+
+// click (or Enter/Space) plays the sound and gives a quick visual pulse
+soundBoardEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".sound-btn");
+    if (!btn) return;
+    playMemeSound(btn.dataset.sound);
+    btn.classList.remove("playing");
+    void btn.offsetWidth;
+    btn.classList.add("playing");
+});
+
+// scrolling near the bottom of the board loads more, endlessly
+soundBoardEl.addEventListener("scroll", () => {
+    const nearBottom = soundBoardEl.scrollTop + soundBoardEl.clientHeight >= soundBoardEl.scrollHeight - 100;
+    if (nearBottom) loadMoreSounds();
+});
+
+// ---------- live meme feed (meme-api.com) ----------
+const MEME_PAGE_SIZE = 8;
+let soundCursor = 0;
+function nextSound() {
+    return SOUND_TYPES[soundCursor++ % SOUND_TYPES.length];
+}
+
+function memeKey(m) {
+    return m.postLink || m.img || ("demo:" + m.title);
+}
+
+function isRenderableImage(url) {
+    return typeof url === "string" && /\.(jpe?g|png|gif|webp)(\?.*)?$/i.test(url);
+}
+function isGifUrl(url) {
+    return typeof url === "string" && /\.gif(\?.*)?$/i.test(url);
+}
+function isVideoUrl(url) {
+    return typeof url === "string" && /\.(mp4|webm)(\?.*)?$/i.test(url);
+}
+
+function normalizeApiMeme(m) {
+    // The API's `preview` array is a set of static JPEG thumbnails Reddit generates —
+    // it never animates. For anything that's actually a gif/video, use the real url
+    // so the card shows genuine motion instead of a frozen thumbnail.
+    const isAnimated = isGifUrl(m.url) || isVideoUrl(m.url);
+    const img = isAnimated
+        ? m.url
+        : ((m.preview && m.preview.length) ? m.preview[m.preview.length - 1] : m.url);
+    return {
+        title: m.title || "Untitled meme",
+        subreddit: m.subreddit || "reddit",
+        author: m.author || "unknown",
+        ups: m.ups || 0,
+        img,
+        isVideo: isVideoUrl(m.url),
+        postLink: m.postLink || null,
+    };
+}
+
+async function fetchGeneralMemesRaw(count) {
+    const res = await fetch(`https://meme-api.com/gimme/${count}`);
+    if (!res.ok) throw new Error("meme-api responded " + res.status);
+    const data = await res.json();
+    const list = Array.isArray(data.memes) ? data.memes : (data.url ? [data] : []);
+    return list
+        .filter(m => !m.nsfw && !m.spoiler && (isRenderableImage(m.url) || isVideoUrl(m.url)))
+        .map(normalizeApiMeme);
+}
+
+// Rotate across a few gif-friendly subreddits so the GIF row isn't limited to one community.
+const GIF_SUBREDDITS = ["reactiongifs", "gifs", "HighQualityGifs"];
+let gifSubCursor = 0;
+async function fetchGifMemesRaw(count) {
+    const sub = GIF_SUBREDDITS[gifSubCursor++ % GIF_SUBREDDITS.length];
+    const res = await fetch(`https://meme-api.com/gimme/${sub}/${count}`);
+    if (!res.ok) throw new Error("meme-api responded " + res.status);
+    const data = await res.json();
+    const list = Array.isArray(data.memes) ? data.memes : (data.url ? [data] : []);
+    return list
+        .filter(m => !m.nsfw && !m.spoiler && isGifUrl(m.url))
+        .map(normalizeApiMeme);
+}
+
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function currentSearchQuery() {
+    return document.getElementById("searchInput").value.trim().toLowerCase();
+}
+
+// Builds one horizontal, infinitely-loading, sound-on-click meme carousel.
+// Used twice: once for general memes (API), once for GIF-only memes (API, gif subreddits).
+// ---------- meme viewer ----------
+const memeViewer = document.getElementById("memeViewer");
+const memeViewerSlot = document.getElementById("memeViewerSlot");
+function openMemeViewer(card) {
+    const big = card.cloneNode(true);
+    big.classList.remove("playing");
+    big.removeAttribute("tabindex");
+    big.removeAttribute("role");
+    memeViewerSlot.innerHTML = "";
+    memeViewerSlot.appendChild(big);
+    const v = big.querySelector("video");
+    if (v) { v.muted = true; v.loop = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    memeViewer.classList.add("open");
+    memeViewer.setAttribute("aria-hidden", "false");
+}
+function closeMemeViewer() {
+    memeViewer.classList.remove("open");
+    memeViewer.setAttribute("aria-hidden", "true");
+    memeViewerSlot.innerHTML = "";
+}
+document.getElementById("memeViewerClose").addEventListener("click", closeMemeViewer);
+memeViewer.addEventListener("click", (e) => { if (e.target === memeViewer) closeMemeViewer(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMemeViewer(); });
+
+function createMemeCarousel({ rowId, prevId, nextId, fetchRaw, fallbackPool, pageSize = MEME_PAGE_SIZE }) {
+    const row = document.getElementById(rowId);
+    const prevBtn = document.getElementById(prevId);
+    const nextBtn = document.getElementById(nextId);
+    const section = row.closest(".options");
+
+    let loaded = [];
+    let searchActive = false;
+    let loading = false;
+    let usingFallback = false;
+    let seenKeys = new Set();
+    let fallbackQueue = [];
+    let fallbackLap = 0;
+
+    function fallbackBatch(count) {
+        usingFallback = true;
+        const fresh = [];
+        while (fresh.length < count) {
+            if (fallbackQueue.length === 0) {
+                fallbackQueue = shuffle(fallbackPool);
+                fallbackLap++;
+            }
+            const base = fallbackQueue.shift();
+            const title = fallbackLap > 1 ? `${base.title} · replay` : base.title;
+            fresh.push({ ...base, title, sound: nextSound() });
+        }
+        return fresh;
+    }
+
+    async function fetchUnique(count) {
+        const collected = [];
+        for (let attempt = 0; attempt < 4 && collected.length < count; attempt++) {
+            const batch = await fetchRaw(count);
+            for (const m of batch) {
+                const k = memeKey(m);
+                if (seenKeys.has(k)) continue;
+                seenKeys.add(k);
+                m.sound = nextSound();
+                collected.push(m);
+                if (collected.length >= count) break;
+            }
+        }
+        return collected;
+    }
+
+    function memeCardHTML(m) {
+        const soundBadge = `<span class="meme-sound-badge">🔊</span>`;
+        const overlay = `
+            <div class="meme-overlay">
+                <span class="meme-label">${escapeHtml(m.title)}</span>
+                <span class="meme-sub">r/${escapeHtml(m.subreddit)} · ▲${m.ups.toLocaleString()}</span>
+            </div>`;
+        if (m.type === "animated") {
+            return `
+                <div class="meme-card meme-card-animated" data-sound="${m.sound}" tabindex="0" role="button" aria-label="Play sound for ${escapeHtml(m.title)}" style="background:${m.grad}">
+                    ${soundBadge}
+                    <div class="meme-anim-scene"><span class="meme-anim-emoji ${m.anim}">${m.emoji}</span></div>
+                    ${overlay}
+                </div>`;
+        }
+        if (m.img && m.isVideo) {
+            return `
+                <div class="meme-card" data-sound="${m.sound}" tabindex="0" role="button" aria-label="Play sound for ${escapeHtml(m.title)}">
+                    <video class="meme-video" src="${m.img}" autoplay loop muted playsinline></video>
+                    ${soundBadge}
+                    ${overlay}
+                </div>`;
+        }
+        const bg = m.img ? `url('${m.img}')` : m.grad;
+        const emojiTag = m.img ? "" : `<span class="meme-emoji">${m.emoji}</span>`;
+        return `
+            <div class="meme-card" style="background-image:${bg}" data-sound="${m.sound}" tabindex="0" role="button" aria-label="Play sound for ${escapeHtml(m.title)}">
+                ${emojiTag}
+                ${soundBadge}
+                ${overlay}
+            </div>
+        `;
+    }
+
+    function render(q) {
+        const list = searchActive
+            ? loaded.filter(m => m.title.toLowerCase().includes(q))
+            : loaded;
+        let trailingHTML = "";
+        if (!searchActive && loading) {
+            trailingHTML = '<div class="meme-skeleton"></div><div class="meme-skeleton"></div>';
+        }
+        row.innerHTML = list.map(memeCardHTML).join("") + trailingHTML;
+        section.style.display = (list.length === 0 && !loading) ? "none" : "";
+    }
+
+    async function loadInitial() {
+        loading = true;
+        render("");
+        try {
+            const fresh = await fetchUnique(pageSize);
+            loaded = fresh.length ? fresh : fallbackBatch(pageSize);
+        } catch (err) {
+            console.warn(`${rowId}: meme-api unavailable, using local fallback memes:`, err);
+            loaded = fallbackBatch(pageSize);
+        }
+        loading = false;
+        render(currentSearchQuery());
+        updateNav();
+    }
+
+    async function loadMore() {
+        if (loading) return;
+        loading = true;
+        render(currentSearchQuery());
+        let batch = [];
+        try {
+            if (!usingFallback) batch = await fetchUnique(pageSize);
+        } catch (err) { /* fall through to fallback below */ }
+        if (batch.length < pageSize) batch = batch.concat(fallbackBatch(pageSize - batch.length));
+        loaded = loaded.concat(batch);
+        loading = false;
+        render(currentSearchQuery());
+        updateNav();
+    }
+
+    function updateNav() {
+        const canScroll = row.scrollWidth > row.clientWidth + 4;
+        const atStart = row.scrollLeft <= 4;
+        prevBtn.disabled = !canScroll || atStart;
+        nextBtn.disabled = !canScroll;
+        prevBtn.classList.toggle("is-active", !prevBtn.disabled);
+        nextBtn.classList.toggle("is-active", !nextBtn.disabled);
+    }
+
+    function scrollBy_(dir) {
+        const step = Math.min(row.clientWidth * 0.8, 480);
+        row.scrollBy({ left: dir * step, behavior: "smooth" });
+    }
+    prevBtn.addEventListener("click", () => scrollBy_(-1));
+    nextBtn.addEventListener("click", () => scrollBy_(1));
+
+    row.addEventListener("scroll", () => {
+        updateNav();
+        if (searchActive || loading) return;
+        const nearEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 200;
+        if (nearEnd) loadMore();
+    });
+
+    row.addEventListener("wheel", (e) => {
+        if (row.scrollWidth <= row.clientWidth) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault();
+        row.scrollLeft += e.deltaY;
+    }, { passive: false });
+
+    (function enableDragToScroll() {
+        let isDown = false, isDragging = false, startX = 0, startScroll = 0;
+        const DRAG_THRESHOLD = 6;
+        row.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "touch") return;
+            isDown = true; isDragging = false;
+            startX = e.clientX;
+            startScroll = row.scrollLeft;
+        });
+        row.addEventListener("pointermove", (e) => {
+            if (!isDown) return;
+            const dx = e.clientX - startX;
+            if (!isDragging && Math.abs(dx) > DRAG_THRESHOLD) {
+                isDragging = true;
+                row.setPointerCapture(e.pointerId);
+            }
+            if (isDragging) row.scrollLeft = startScroll - dx;
+        });
+        function endDrag(e) {
+            if (!isDown) return;
+            isDown = false;
+            if (isDragging) {
+                isDragging = false;
+                if (row.hasPointerCapture(e.pointerId)) row.releasePointerCapture(e.pointerId);
+                const suppress = (ev) => { ev.stopPropagation(); row.removeEventListener("click", suppress, true); };
+                row.addEventListener("click", suppress, true);
+            }
+        }
+        row.addEventListener("pointerup", endDrag);
+        row.addEventListener("pointercancel", endDrag);
+    })();
+
+    row.addEventListener("click", (e) => {
+        const card = e.target.closest(".meme-card");
+        if (!card) return;
+        card.classList.remove("playing");
+        void card.offsetWidth;
+        card.classList.add("playing");
+        openMemeViewer(card);
+    });
+    row.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const card = e.target.closest(".meme-card");
+        if (!card) return;
+        e.preventDefault();
+        card.click();
+    });
+
+    return {
+        init() { loadInitial(); },
+        applySearch(q) {
+            searchActive = q !== "";
+            render(q);
+        },
+        hasMatches(q) {
+            return !q || loaded.some(m => m.title.toLowerCase().includes(q));
+        },
+    };
+}
+
+const viralCarousel = createMemeCarousel({
+    rowId: "viralMemes", prevId: "memePrev", nextId: "memeNext",
+    fetchRaw: fetchGeneralMemesRaw, fallbackPool: FALLBACK_MEMES,
+});
+const gifCarousel = createMemeCarousel({
+    rowId: "gifMemes", prevId: "gifPrev", nextId: "gifNext",
+    fetchRaw: fetchGifMemesRaw, fallbackPool: FALLBACK_MEMES.filter(m => m.type === "animated"),
+});
+
+// ---------- render dashboard ----------
+function renderDashboard(filter = "") {
+    const q = filter.trim().toLowerCase();
+
+    const featureEl = document.getElementById("popularFeatures");
+    const topicEl = document.getElementById("trendingTopics");
+
+    const features = FEATURES.filter(f => !q || f.name.toLowerCase().includes(q));
+    const topics = TOPICS.filter(t => !q || t.name.toLowerCase().includes(q));
+
+    featureEl.innerHTML = features.map(f => `
+        <div class="feature-card"${f.name === "Meme sounds" ? ' data-feature="sounds" role="button" tabindex="0"' : ""}>
+            <div class="feature-icon">${f.icon}</div>
+            <div class="feature-name">${f.name}</div>
+            <div class="feature-desc">${f.desc}</div>
+        </div>
+    `).join("");
+
+    topicEl.innerHTML = topics.map(t => `
+        <div class="topic-chip">#${t.name}<span class="topic-count">${t.count}</span></div>
+    `).join("");
+
+    document.querySelectorAll(".options").forEach(section => {
+        const grid = section.querySelector(".feature-grid, .topic-row");
+        if (grid) section.style.display = grid.children.length === 0 ? "none" : "";
+    });
+
+    viralCarousel.applySearch(q);
+    gifCarousel.applySearch(q);
+
+    const nothingFound = features.length === 0 && topics.length === 0
+        && !viralCarousel.hasMatches(q) && !gifCarousel.hasMatches(q) && q !== "";
+    const emptyState = document.getElementById("emptyState");
+    document.getElementById("emptyQuery").textContent = filter;
+    emptyState.classList.toggle("hidden", !nothingFound);
+}
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+    renderDashboard(e.target.value);
+});
+
+renderDashboard();
+viralCarousel.init();
+gifCarousel.init();
+
+
+// ---------- generic overlay handling ----------
+const overlays = {
+    create: document.querySelector(".create-container"),
+    profile: document.querySelector(".profile-container"),
+    myself: document.querySelector(".myself-container"),
+    settings: document.querySelector(".settings-container"),
+    wallpaper: document.querySelector(".wallpaper-container"),
+    sounds: document.querySelector(".sounds-container"),
+};
+
+const scrim = document.createElement("div");
+scrim.className = "overlay-scrim";
+document.querySelector(".body-container").appendChild(scrim);
+scrim.addEventListener("click", () => closeAll());
+
+function closeAll() {
+    if (typeof stopSoundPreview === "function") stopSoundPreview();
+    Object.values(overlays).forEach(el => {
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+    });
+    scrim.classList.remove("open");
+    document.querySelector(".wallpaper.nav-pill").classList.remove("active");
+}
+
+function open(name) {
+    closeAll();
+    overlays[name].classList.add("open");
+    overlays[name].setAttribute("aria-hidden", "false");
+    scrim.classList.add("open");
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+});
+
+// left rail
+document.querySelector(".home-link").addEventListener("click", closeAll);
+document.querySelector(".home-link").addEventListener("keydown", (e) => { if (e.key === "Enter") closeAll(); });
+
+document.querySelector(".create").addEventListener("click", () => open("create"));
+document.querySelector(".profile").addEventListener("click", () => open("profile"));
+document.querySelector(".settings").addEventListener("click", () => open("settings"));
+[".create", ".profile", ".settings"].forEach(sel => {
+    document.querySelector(sel).addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.querySelector(sel).click();
+    });
+});
+
+document.querySelector(".leave-created").addEventListener("click", closeAll);
+document.querySelector(".leave").addEventListener("click", closeAll);
+document.querySelector(".leave-myself").addEventListener("click", () => open("profile"));
+document.querySelector(".leave-settings").addEventListener("click", closeAll);
+document.querySelector(".leave-wallpaper").addEventListener("click", closeAll);
+document.querySelector(".leave-sounds").addEventListener("click", closeAll);
+
+document.querySelector(".myself").addEventListener("click", () => open("myself"));
+
+// top nav pills — simple active-state highlight
+document.querySelectorAll(".nav-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+        const already = pill.classList.contains("active");
+        document.querySelectorAll(".nav-pill").forEach(p => p.classList.remove("active"));
+        if (!already) pill.classList.add("active");
+    });
+    pill.addEventListener("keydown", (e) => { if (e.key === "Enter") pill.click(); });
+});
+
+// "More" toggle (smartphone layout) shows/hides the nav options
+const moreBtn = document.getElementById("moreBtn");
+moreBtn.addEventListener("click", () => {
+    const open = document.getElementById("sideMenu").classList.toggle("more-open");
+    moreBtn.setAttribute("aria-expanded", String(open));
+});
+
+// ---------- meme sounds page (search by name) ----------
+const MS_TIKTOK = { label: "Viral ABC sound", url: "https://www.tiktok.com/music/viral-abc-sound" };
+const VOICE_LINES = [
+    "Let me tell you something",
+    "Let me tell you something, my friend",
+    "Wait a minute, who are you",
+    "Oh no, no, no, no",
+    "Bruh",
+    "Why are you running",
+    "Hello darkness, my old friend",
+    "That's what she said",
+    "Nice. Very nice",
+    "Sheesh",
+    "You're gonna love this",
+    "I can explain",
+    "Not like this",
+    "What are you doing here",
+    "Ladies and gentlemen, we got him",
+    "Hold my drink",
+];
+const msQueryEl = document.getElementById("msQuery");
+const msStatusEl = document.getElementById("msStatus");
+const msListEl = document.getElementById("msList");
+
+function stopSoundPreview() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+function speakLine(text) {
+    if (!("speechSynthesis" in window)) {
+        msStatusEl.textContent = "Voice playback isn't supported in this browser.";
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.92;
+    u.pitch = 0.9;
+    window.speechSynthesis.speak(u);
+}
+
+function renderMemeSounds() {
+    const q = msQueryEl.value.trim().toLowerCase();
+    const lines = VOICE_LINES.filter(t => !q || t.toLowerCase().includes(q));
+    const matches = SOUND_LIBRARY.filter(e => !q || e.label.toLowerCase().includes(q));
+    const showTikTok = !q || MS_TIKTOK.label.toLowerCase().includes(q);
+    let html = lines.map(t =>
+        '<button type="button" class="ms-item" data-say="' + escapeHtml(t) + '"><span class="ms-name">🗣️ ' + escapeHtml(t) + '</span><span class="ms-meta">Voice line</span></button>').join("");
+    html += matches.map(e =>
+        '<button type="button" class="ms-item" data-builtin="' + e.type + '"><span class="ms-name">' + e.emoji + " " + escapeHtml(e.label) + '</span><span class="ms-meta">Tap to play</span></button>').join("");
+    if (showTikTok) {
+        html += '<a class="ms-item" href="' + MS_TIKTOK.url + '" target="_blank" rel="noopener"><span class="ms-name">🎵 ' + escapeHtml(MS_TIKTOK.label) + '</span><span class="ms-meta">Opens on TikTok</span></a>';
+    }
+    msListEl.innerHTML = html;
+    msStatusEl.textContent = (lines.length || matches.length || showTikTok) ? "" : "No sounds match “" + msQueryEl.value.trim() + "”.";
+}
+msListEl.addEventListener("click", (e) => {
+    const say = e.target.closest(".ms-item[data-say]");
+    if (say) { speakLine(say.dataset.say); return; }
+    const b = e.target.closest(".ms-item[data-builtin]");
+    if (b) playMemeSound(b.dataset.builtin);
+});
+msQueryEl.addEventListener("input", renderMemeSounds);
+function openSoundsPage() {
+    open("sounds");
+    msQueryEl.value = "";
+    renderMemeSounds();
+}
+document.getElementById("popularFeatures").addEventListener("click", (e) => {
+    if (e.target.closest('[data-feature="sounds"]')) openSoundsPage();
+});
+document.getElementById("popularFeatures").addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest('[data-feature="sounds"]')) { e.preventDefault(); openSoundsPage(); }
+});
+
+// wallpaper pill opens the Wallpaper panel (Background / Font / Animation)
+document.querySelector(".wallpaper.nav-pill").addEventListener("click", () => {
+    open("wallpaper");
+    document.querySelector(".wallpaper.nav-pill").classList.add("active");
+});
+
+// ---------- remix studio ----------
+const studioTabs = document.querySelectorAll(".remix-bar .tab");
+const studioPanels = document.querySelectorAll(".studio-panel");
+studioTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        studioTabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        studioPanels.forEach(p => p.classList.toggle("hidden", p.dataset.panel !== target));
+    });
+});
+
+// effects
+const canvas = document.getElementById("studioCanvas");
+document.querySelectorAll(".chip[data-effect]").forEach(chip => {
+    chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip[data-effect]").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        canvas.className = "studio-canvas";
+        const fx = chip.dataset.effect;
+        if (fx !== "none") canvas.classList.add("fx-" + fx);
+    });
+});
+
+// caption styles
+const caption = document.getElementById("canvasCaption");
+document.querySelectorAll(".chip[data-caption]").forEach(chip => {
+    chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip[data-caption]").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        caption.className = "canvas-caption style-" + chip.dataset.caption;
+    });
+});
+
+// watermark toggle (demo only — a UI switch on this mock canvas, not a media-processing tool)
+const watermarkChip = document.getElementById("canvasWatermark");
+document.getElementById("watermarkToggle").addEventListener("change", (e) => {
+    watermarkChip.classList.toggle("hidden", !e.target.checked);
+});
+
+// stickers — click to drop onto the canvas at a random-ish spot
+document.getElementById("stickerGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest(".sticker");
+    if (!btn) return;
+    const el = document.createElement("span");
+    el.className = "placed-sticker";
+    el.textContent = btn.textContent;
+    el.style.left = (20 + Math.random() * 60) + "%";
+    el.style.top = (15 + Math.random() * 55) + "%";
+    canvas.appendChild(el);
+});
+
+// settings toggles
+document.getElementById("frostToggle").addEventListener("change", (e) => {
+    document.documentElement.style.setProperty("--bg-panel", e.target.checked ? "#241d3d" : "rgb(28, 23, 48)");
+    document.documentElement.style.setProperty("--bg-panel-raised", e.target.checked ? "#33294f" : "#2a2247");
+});
+
+// ---------- ambient background animation + wallpaper settings ----------
+const snowCanvas = document.getElementById("snowfall");
+const ctx = snowCanvas.getContext("2d");
+let particles = [];
+let animMode = "snow";
+let holidayEmojis = null;
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function resizeCanvas() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+}
+function initParticles() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const n = { snow: 60, rain: 90, stars: 70, sparkle: 40, holiday: 36 }[animMode] || 0;
+    particles = Array.from({ length: n }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.6 + Math.random() * 1.8,
+        speed: 0.3 + Math.random() * 0.7,
+        drift: Math.random() * 0.6 - 0.3,
+        phase: Math.random() * Math.PI * 2,
+        ch: holidayEmojis ? holidayEmojis[Math.floor(Math.random() * holidayEmojis.length)] : "",
+        size: 14 + Math.random() * 14,
+    }));
+}
+function tick() {
+    ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    if (animMode !== "none" && !prefersReducedMotion) {
+        const W = snowCanvas.width, H = snowCanvas.height;
+        const t = performance.now() / 1000;
+        particles.forEach(f => {
+            if (animMode === "snow") {
+                f.y += f.speed; f.x += f.drift;
+                if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
+                ctx.fillStyle = "rgba(230, 240, 255, 0.55)";
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+            } else if (animMode === "rain") {
+                f.y += 6 + f.speed * 6; f.x -= 0.8;
+                if (f.y > H) { f.y = -12; f.x = Math.random() * W; }
+                ctx.strokeStyle = "rgba(150, 200, 255, 0.4)";
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - 1.5, f.y + 10); ctx.stroke();
+            } else if (animMode === "holiday") {
+                f.y += 0.4 + f.speed * 0.9; f.x += Math.sin(t * 0.8 + f.phase) * 0.5;
+                if (f.y > H + 30) { f.y = -30; f.x = Math.random() * W; }
+                ctx.globalAlpha = 0.8;
+                ctx.font = f.size + "px serif";
+                ctx.fillText(f.ch, f.x, f.y);
+                ctx.globalAlpha = 1;
+            } else if (animMode === "stars") {
+                const a = 0.25 + 0.6 * Math.abs(Math.sin(t * f.speed + f.phase));
+                ctx.fillStyle = "rgba(255, 255, 255, " + a.toFixed(2) + ")";
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.8, 0, Math.PI * 2); ctx.fill();
+            } else if (animMode === "sparkle") {
+                f.y -= f.speed * 0.6; f.x += Math.sin(t + f.phase) * 0.3;
+                if (f.y < -6) { f.y = H + 6; f.x = Math.random() * W; }
+                const a = 0.3 + 0.6 * Math.abs(Math.sin(t * 2 + f.phase));
+                const hues = ["183,140,255", "127,231,255", "255,59,78"];
+                ctx.fillStyle = "rgba(" + hues[Math.floor(f.phase * 10) % 3] + "," + a.toFixed(2) + ")";
+                const s = f.r * 2.2;
+                ctx.beginPath();
+                ctx.moveTo(f.x, f.y - s); ctx.lineTo(f.x + s * 0.3, f.y - s * 0.3); ctx.lineTo(f.x + s, f.y);
+                ctx.lineTo(f.x + s * 0.3, f.y + s * 0.3); ctx.lineTo(f.x, f.y + s); ctx.lineTo(f.x - s * 0.3, f.y + s * 0.3);
+                ctx.lineTo(f.x - s, f.y); ctx.lineTo(f.x - s * 0.3, f.y - s * 0.3);
+                ctx.closePath(); ctx.fill();
+            }
+        });
+    }
+    requestAnimationFrame(tick);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+initParticles();
+requestAnimationFrame(tick);
+
+// --- wallpaper options ---
+const WP_BACKGROUNDS = {
+    midnight: "rgb(18, 15, 28)",
+    aurora: "linear-gradient(160deg,#120f1c 0%,#1d1b4b 50%,#0e3b4a 100%)",
+    ocean: "linear-gradient(160deg,#07111f 0%,#0b2a4a 60%,#0f4c5c 100%)",
+    ember: "linear-gradient(160deg,#1c0f14 0%,#3a1020 55%,#5a1a1a 100%)",
+    forest: "linear-gradient(160deg,#0a140f 0%,#10281c 60%,#1b3b2a 100%)",
+    dusk: "linear-gradient(160deg,#1a1030 0%,#3b1f5e 55%,#6b2d5c 100%)",
+};
+const WP_FONTS = {
+    default: null,
+    serif: 'Georgia, "Times New Roman", serif',
+    rounded: '"Trebuchet MS", "Segoe UI", sans-serif',
+    mono: '"Courier New", ui-monospace, monospace',
+    hand: '"Segoe Script", "Comic Sans MS", cursive',
+};
+const WP_THEMES = {
+    winter: { flare: "#ff3b4e", frost: "#7fe7ff", aurora: "#b78cff" },
+    candy:  { flare: "#ff5fa2", frost: "#ffd1f0", aurora: "#c77dff" },
+    mint:   { flare: "#2ee6a6", frost: "#9bffe0", aurora: "#5ec8ff" },
+    gold:   { flare: "#ffb020", frost: "#ffe08a", aurora: "#ff8a5c" },
+    ice:    { flare: "#4da3ff", frost: "#bfe9ff", aurora: "#8aa4ff" },
+};
+const HOLIDAYS = {
+    christmas:   { name: "Christmas",    emoji: "🎄", emojis: ["❄️","🎄","⭐"], bg: "linear-gradient(160deg,#0b1a10 0%,#16351f 55%,#4a1218 100%)", colors: { flare: "#e63946", frost: "#8fffb0", aurora: "#ffd166" } },
+    newyear:     { name: "New Year",     emoji: "🎆", emojis: ["🎆","✨","🥂"], bg: "linear-gradient(160deg,#0d0b1e 0%,#1c1740 55%,#3a2a10 100%)", colors: { flare: "#ffcc33", frost: "#fff2b3", aurora: "#ff7ad9" } },
+    valentine:   { name: "Valentine's",  emoji: "❤️", emojis: ["❤️","💖","🌹"], bg: "linear-gradient(160deg,#2a0a1a 0%,#4a0f2a 55%,#5a1033 100%)", colors: { flare: "#ff4d8d", frost: "#ffc2d9", aurora: "#ff8fb8" } },
+    easter:      { name: "Easter",       emoji: "🐣", emojis: ["🐣","🌷","🥚"], bg: "linear-gradient(160deg,#14201f 0%,#2a3a4a 55%,#3a2f4a 100%)", colors: { flare: "#ff8fb3", frost: "#b8f2c8", aurora: "#ffe08a" } },
+    eid:         { name: "Eid",          emoji: "🌙", emojis: ["🌙","⭐","✨"], bg: "linear-gradient(160deg,#06201a 0%,#0d3b2e 60%,#14503a 100%)", colors: { flare: "#2ecc71", frost: "#f5e6a8", aurora: "#ffd166" } },
+    jamhuri:     { name: "Jamhuri Day",  emoji: "🦁", emojis: ["🦁","⭐","🌿"], bg: "linear-gradient(160deg,#0a0a0a 0%,#0b2a14 55%,#3a0a0a 100%)", colors: { flare: "#d62828", frost: "#7dff9a", aurora: "#f1f1f1" } },
+    halloween:   { name: "Halloween",    emoji: "🎃", emojis: ["🎃","🦇","👻"], bg: "linear-gradient(160deg,#120a05 0%,#2b1305 60%,#2a0f3a 100%)", colors: { flare: "#ff7a00", frost: "#ffd08a", aurora: "#9b5de5" } },
+    diwali:      { name: "Diwali",       emoji: "🪔", emojis: ["🪔","✨","🎇"], bg: "linear-gradient(160deg,#1c0a05 0%,#3d1505 55%,#4a0f2a 100%)", colors: { flare: "#ff9f1c", frost: "#ffe28a", aurora: "#ff4d8d" } },
+    thanksgiving:{ name: "Thanksgiving", emoji: "🍂", emojis: ["🍂","🍁","🦃"], bg: "linear-gradient(160deg,#1a0f06 0%,#3a1f0a 60%,#4a1a10 100%)", colors: { flare: "#e67e22", frost: "#ffd9a0", aurora: "#c0392b" } },
+};
+const wpState = { bg: "midnight", font: "default", anim: "snow", theme: "winter", holiday: null, noAnim: false };
+try { Object.assign(wpState, JSON.parse(localStorage.getItem("winterWallpaper") || "{}")); } catch (e) {}
+
+function applyWallpaper() {
+    const root = document.documentElement;
+    const H = wpState.holiday && HOLIDAYS[wpState.holiday] ? HOLIDAYS[wpState.holiday] : null;
+    root.style.setProperty("--page-bg", H ? H.bg : (WP_BACKGROUNDS[wpState.bg] || WP_BACKGROUNDS.midnight));
+    const f = WP_FONTS[wpState.font];
+    if (f) {
+        root.style.setProperty("--font-body", f);
+        root.style.setProperty("--font-display", f);
+    } else {
+        root.style.removeProperty("--font-body");
+        root.style.removeProperty("--font-display");
+    }
+    const th = H ? H.colors : (WP_THEMES[wpState.theme] || WP_THEMES.winter);
+    root.style.setProperty("--accent-flare", th.flare);
+    root.style.setProperty("--accent-frost", th.frost);
+    root.style.setProperty("--accent-aurora", th.aurora);
+    const effAnim = H ? (wpState.noAnim ? "none" : "holiday") : wpState.anim;
+    const effEmojis = effAnim === "holiday" ? H.emojis : null;
+    if (animMode !== effAnim || holidayEmojis !== effEmojis) { animMode = effAnim; holidayEmojis = effEmojis; initParticles(); }
+    document.querySelectorAll(".wp-swatch").forEach(b => b.classList.toggle("active", !H && b.dataset.bg === wpState.bg));
+    document.querySelectorAll(".wp-font-chip").forEach(b => b.classList.toggle("active", b.dataset.font === wpState.font));
+    document.querySelectorAll(".wp-anim-chip").forEach(b => b.classList.toggle("active", !H && b.dataset.anim === wpState.anim));
+    document.querySelectorAll(".wp-theme-chip").forEach(b => b.classList.toggle("active", !H && b.dataset.theme === wpState.theme));
+    document.getElementById("wpHolidayToggle").classList.toggle("active", !!H);
+    document.querySelectorAll(".wp-holiday").forEach(b => b.classList.toggle("active", b.dataset.holiday === wpState.holiday));
+    try { localStorage.setItem("winterWallpaper", JSON.stringify(wpState)); } catch (e) {}
+}
+
+document.querySelectorAll(".wp-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".wp-tab").forEach(t => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".wp-pane").forEach(p => p.classList.toggle("active", p.dataset.wpPane === tab.dataset.wpTab));
+    });
+});
+document.querySelectorAll(".wp-swatch").forEach(b => b.addEventListener("click", () => { wpState.bg = b.dataset.bg; wpState.holiday = null; applyWallpaper(); }));
+document.querySelectorAll(".wp-font-chip").forEach(b => b.addEventListener("click", () => { wpState.font = b.dataset.font; applyWallpaper(); }));
+document.querySelectorAll(".wp-anim-chip").forEach(b => b.addEventListener("click", () => { wpState.anim = b.dataset.anim; wpState.holiday = null; wpState.noAnim = false; applyWallpaper(); }));
+document.querySelectorAll(".wp-theme-chip").forEach(b => b.addEventListener("click", () => { wpState.theme = b.dataset.theme; wpState.holiday = null; wpState.noAnim = false; applyWallpaper(); }));
+
+// Holiday picker: tap "Holiday" to list holidays, tap one to restyle the app
+const holidayList = document.getElementById("wpHolidayList");
+holidayList.innerHTML = Object.entries(HOLIDAYS).map(([k, h]) =>
+    '<button type="button" class="wp-holiday" data-holiday="' + k + '" style="background:' + h.bg + '">' +
+    '<span class="wp-holiday-emoji">' + h.emoji + '</span>' + h.name + '</button>').join("");
+const holidayToggle = document.getElementById("wpHolidayToggle");
+holidayToggle.addEventListener("click", () => {
+    const open = !holidayList.classList.contains("open");
+    holidayList.classList.toggle("open", open);
+    document.getElementById("wpHolidayHint").classList.toggle("open", open);
+    holidayToggle.setAttribute("aria-expanded", String(open));
+});
+holidayList.addEventListener("click", (e) => {
+    const b = e.target.closest(".wp-holiday");
+    if (!b) return;
+    wpState.holiday = b.dataset.holiday;
+    wpState.noAnim = false;
+    applyWallpaper();
+});
+if (wpState.holiday) {
+    holidayList.classList.add("open");
+    document.getElementById("wpHolidayHint").classList.add("open");
+    holidayToggle.setAttribute("aria-expanded", "true");
+}
+
+applyWallpaper();
+
+</script>
+</body>
+</html>
